@@ -3,7 +3,7 @@ import { buildArianMailto } from "@/src/data/portfolio";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import type * as React from "react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /* ---------------- WordsPullUp ---------------- */
 interface WordsPullUpProps {
@@ -141,54 +141,89 @@ const PrismaHero = ({
   secondaryCtaHref = "#work",
   navItems = defaultNavItems,
   videoSrc = HERO_VIDEO_SOURCES.goldenHour,
-  posterSrc = "./assets/hero-poster.jpg",
+  posterSrc,
 }: PrismaHeroProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (el && el.readyState >= 2) {
+      setVideoReady(true);
+    }
+  }, [videoSrc]);
 
   return (
     <section className="relative min-h-[680px] lg:h-[100svh] lg:min-h-[700px] w-full bg-[#050505] p-2 sm:p-3 md:p-4">
       <div className="relative flex h-full min-h-[664px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#0B0B0D] md:rounded-[2rem]">
-        {/* Fallback ambient studio poster image */}
-        <img
-          src={posterSrc}
-          alt="Rezwanur Rahman Arian visual identity studio showcase"
-          className="absolute inset-0 h-full w-full object-cover opacity-55"
+        {/* Initial dark-gold ambient canvas while video buffers */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 90% 70% at 75% 25%, rgba(212, 180, 106, 0.16) 0%, rgba(18, 14, 9, 0.85) 55%, #050505 100%)",
+          }}
         />
+
+        {/* Optional custom poster image if explicitly provided */}
+        {posterSrc && (
+          <img
+            src={posterSrc}
+            alt="Rezwanur Rahman Arian visual identity studio showcase"
+            className="absolute inset-0 h-full w-full object-cover opacity-55"
+          />
+        )}
 
         {/* Background atmospheric video with warm editorial grading */}
         <video
+          ref={videoRef}
           autoPlay
           loop
           muted
           playsInline
+          preload="auto"
           poster={posterSrc}
-          className="absolute inset-0 h-full w-full object-cover sepia-[0.14] saturate-[1.08] brightness-[0.86] contrast-[1.04]"
+          onLoadedData={() => setVideoReady(true)}
+          onCanPlay={() => setVideoReady(true)}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out sepia-[0.16] saturate-[1.08] brightness-[0.88] contrast-[1.04] ${
+            videoReady ? "opacity-100" : "opacity-0"
+          }`}
           src={videoSrc}
         />
 
-        {/* Slight Golden Hour atmospheric overlay matched to #D4B46A / #050505 palette */}
+        {/* Measured contrast scrim matched to #050505 surface */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050505]/72 via-[#050505]/28 to-[#050505]/90" />
+
+        {/* Slight Golden Hour overlay layered above the video & scrim */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#140E06]/35 via-[#D4B46A]/[0.08] to-[#E5A952]/[0.14]"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(125deg, rgba(232, 174, 86, 0.15) 0%, rgba(212, 180, 106, 0.08) 44%, rgba(16, 11, 5, 0.12) 100%)",
+          }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_85%_65%_at_78%_22%,rgba(226,176,92,0.22)_0%,rgba(212,180,106,0.10)_42%,transparent_75%)] mix-blend-screen"
+          className="pointer-events-none absolute inset-0 mix-blend-screen"
+          style={{
+            background:
+              "radial-gradient(ellipse 80% 60% at 78% 22%, rgba(244, 192, 104, 0.22) 0%, rgba(212, 180, 106, 0.09) 46%, transparent 78%)",
+          }}
         />
 
         {/* Subtle breathing ambient warmth */}
         <motion.div
           aria-hidden="true"
-          animate={{ scale: [1, 1.07, 1], opacity: [0.16, 0.28, 0.16] }}
+          animate={{ scale: [1, 1.07, 1], opacity: [0.18, 0.3, 0.18] }}
           transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut" }}
           className="pointer-events-none absolute -bottom-1/4 -left-1/4 h-[75%] w-[75%] rounded-full bg-[radial-gradient(circle,_rgba(212,180,106,0.22)_0%,_transparent_68%)] will-change-transform"
         />
 
         {/* Film grain noise overlay */}
-        <div className="noise-overlay pointer-events-none absolute inset-0 opacity-65 mix-blend-overlay" />
-
-        {/* Measured contrast scrim matched to #050505 surface */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050505]/78 via-[#050505]/32 to-[#050505]/92" />
+        <div className="noise-overlay pointer-events-none absolute inset-0 opacity-55 mix-blend-overlay" />
 
         {/* Top Section: Navigation Bar + Prominent Top Identity Masthead */}
         <div className="relative z-20">
