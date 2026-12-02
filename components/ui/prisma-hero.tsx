@@ -118,6 +118,11 @@ export interface PrismaHeroProps {
   posterSrc?: string;
 }
 
+export const HERO_VIDEO_SOURCES = {
+  goldenHour: "./assets/hero-golden-hour.mp4",
+  ambientRestore: "./assets/hero-ambient.mp4",
+} as const;
+
 const defaultNavItems: HeroNavItem[] = [
   { label: "Works", href: "#work" },
   { label: "Logos", href: "#logos" },
@@ -135,7 +140,7 @@ const PrismaHero = ({
   secondaryCtaLabel = "Selected Works",
   secondaryCtaHref = "#work",
   navItems = defaultNavItems,
-  videoSrc = "./assets/hero-ambient.mp4",
+  videoSrc = HERO_VIDEO_SOURCES.goldenHour,
   posterSrc = "./assets/hero-poster.jpg",
 }: PrismaHeroProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -150,15 +155,25 @@ const PrismaHero = ({
           className="absolute inset-0 h-full w-full object-cover opacity-55"
         />
 
-        {/* Background atmospheric video */}
+        {/* Background atmospheric video with warm editorial grading */}
         <video
           autoPlay
           loop
           muted
           playsInline
           poster={posterSrc}
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover sepia-[0.14] saturate-[1.08] brightness-[0.86] contrast-[1.04]"
           src={videoSrc}
+        />
+
+        {/* Slight Golden Hour atmospheric overlay matched to #D4B46A / #050505 palette */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#140E06]/35 via-[#D4B46A]/[0.08] to-[#E5A952]/[0.14]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_85%_65%_at_78%_22%,rgba(226,176,92,0.22)_0%,rgba(212,180,106,0.10)_42%,transparent_75%)] mix-blend-screen"
         />
 
         {/* Subtle breathing ambient warmth */}
@@ -172,8 +187,8 @@ const PrismaHero = ({
         {/* Film grain noise overlay */}
         <div className="noise-overlay pointer-events-none absolute inset-0 opacity-65 mix-blend-overlay" />
 
-        {/* Measured contrast scrim */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/35 to-black/90" />
+        {/* Measured contrast scrim matched to #050505 surface */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050505]/78 via-[#050505]/32 to-[#050505]/92" />
 
         {/* Top Section: Navigation Bar + Prominent Top Identity Masthead */}
         <div className="relative z-20">
